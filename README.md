@@ -24,7 +24,7 @@ builds a global symbol table, assigns final memory addresses, and resolves all
 relocation records. It can emit either a memory image (`-hex`) or a merged,
 still-relocatable object file (`-relocatable`) for further linking.
 
-**Emulator** loads the memory image and runs a fetch–decode–execute loop, modelling
+**Emulator** loads the memory image and runs a fetch-decode-execute loop, modelling
 16 general-purpose registers, control/status registers, memory, an interrupt
 mechanism, a terminal (keyboard + display) and a periodic timer.
 
@@ -86,11 +86,11 @@ meaning of each filename and describe what the module does.
 | File | Name means | Purpose |
 |------|-----------|---------|
 | `inc/tipovi.hpp` | *types* | Fixed-width integer aliases (`u8`, `u16`, `u32`, `i32`). Exact widths matter because instructions are 4 bytes and addresses are 32 bits. |
-| `inc/instrukcije.hpp` | *instructions* | Instruction format: opcode constants, `sklopiInstrukciju` (*assemble instruction* — packs fields into a 32-bit word) and `dekodirajInstrukciju` (*decode instruction* — unpacks, with sign-extension of the 12-bit displacement). Also holds status-register bit masks and interrupt cause codes. |
+| `inc/instrukcije.hpp` | *instructions* | Instruction format: opcode constants, `sklopiInstrukciju` (*assemble instruction* - packs fields into a 32-bit word) and `dekodirajInstrukciju` (*decode instruction* - unpacks, with sign-extension of the 12-bit displacement). Also holds status-register bit masks and interrupt cause codes. |
 | `inc/tabela_simbola.hpp`, `src/tabela_simbola.cpp` | *symbol table* | The `Simbol` record (name, section index, value, `jeDefinisan`/`jeGlobalan`/`jeEksteran` = is-defined/is-global/is-external) and the table itself, with lookup by name and stable ordinal indices used by relocations. |
 | `inc/sekcija.hpp` | *section* | A named block of bytes. Its `lokacija()` (*location counter*) is simply the current content size, so appending a byte advances it automatically. Also holds the section's relocations, its literal pool, and the patch list. |
 | `inc/relokacija.hpp` | *relocation* | A relocation record: *where* to patch (offset), *how* (type), *whose* value to use (symbol index), and the addend. A deferred addition, executed later by the linker. |
-| `inc/registri.hpp`, `src/registri.cpp` | *registers* | Maps register names to indices — `r0`–`r15`, the aliases `sp` and `pc`, and the control registers `status`/`handler`/`cause`. |
+| `inc/registri.hpp`, `src/registri.cpp` | *registers* | Maps register names to indices - `r0`-`r15`, the aliases `sp` and `pc`, and the control registers `status`/`handler`/`cause`. |
 
 ### Assembler
 
@@ -99,10 +99,10 @@ meaning of each filename and describe what the module does.
 | `src/asembler.cpp` | *assembler* | `main`: command-line handling (`-o`), reading the source file, invoking assembly, writing the object file. |
 | `inc/asembler.hpp` | *assembler* | The `Asembler` class declaration — the state of one assembly run: symbol table, sections, current section, deferred `.equ` definitions. |
 | `inc/lekser.hpp`, `src/lekser.cpp` | *lexer* | Splits one source line into tokens (identifiers, numbers, registers, punctuation, strings). A directive such as `.word` is lexed as a single identifier beginning with a dot. The `-` character is a numeric sign or a subtraction operator depending on the preceding token. |
-| `src/parser.cpp` | *parser* | The main loop: reads lines, recognises labels, directives and instructions, and fills the symbol table and sections. Implements `.global`, `.extern`, `.section`, `.word`, `.skip`, `.ascii`, `.equ`, `.end`. Also contains `izracunajEquDefinicije` (*evaluate .equ definitions*) — see "Design notes" below. |
+| `src/parser.cpp` | *parser* | The main loop: reads lines, recognises labels, directives and instructions, and fills the symbol table and sections. Implements `.global`, `.extern`, `.section`, `.word`, `.skip`, `.ascii`, `.equ`, `.end`. Also contains `izracunajEquDefinicije` (*evaluate .equ definitions*) - see "Design notes" below. |
 | `inc/operand.hpp`, `src/operandi.cpp` | *operand(s)* | Parses all eight addressing modes and generates code for `ld`, `st` and the jump/branch family. Modes needing a full 32-bit value go through the literal pool. |
 | `src/naredbe.cpp` | *instructions/statements* | Code generation for instructions without complex operands: arithmetic, logic, shifts, `xchg`, stack operations (`push`/`pop`), `ret`, `iret`, and control-register access (`csrrd`/`csrwr`). |
-| `src/bazen.cpp` | *pool* | The literal pool and relocation machinery: `dodajLiteralUBazen`/`dodajSimbolUBazen` (*add literal/symbol to pool*), `isprazniBazen` (*flush the pool* — writes entries after the code, patches PC-relative displacements, creates relocations), and `finalizujRelokacije` (*finalise relocations*). |
+| `src/bazen.cpp` | *pool* | The literal pool and relocation machinery: `dodajLiteralUBazen`/`dodajSimbolUBazen` (*add literal/symbol to pool*), `isprazniBazen` (*flush the pool* - writes entries after the code, patches PC-relative displacements, creates relocations), and `finalizujRelokacije` (*finalise relocations*). |
 | `inc/izlaz.hpp`, `src/izlaz.cpp` | *output* | Writes the object file in a human-readable text format: symbol table, section contents as hex bytes, and relocation records. Readable output makes debugging the linker far easier. |
 
 ### Linker
@@ -111,7 +111,7 @@ meaning of each filename and describe what the module does.
 |------|-----------|---------|
 | `src/linker.cpp` | *linker* | `main`: parses `-o`, `-hex`, `-relocatable` and `-place=section@address`, loads the input object files, and drives merge → placement → relocation → output. |
 | `inc/linker.hpp` | *linker* | Declarations for the `Linker` class, merged sections (`SpojenaSekcija`), global symbols (`GlobalniSimbol`, including *absolute* symbols originating from `.equ`), and the per-file section contribution key. |
-| `inc/predmetni_program.hpp`, `src/citac.cpp` | *object program*, *reader* | Loads an object file back into memory — the mirror image of `izlaz.cpp`. Implemented as a small state machine over the `#tabela_simbola` / `#sekcija` / `#relokacije` blocks. |
+| `inc/predmetni_program.hpp`, `src/citac.cpp` | *object program*, *reader* | Loads an object file back into memory - the mirror image of `izlaz.cpp`. Implemented as a small state machine over the `#tabela_simbola` / `#sekcija` / `#relokacije` blocks. |
 | `src/jezgro.cpp` | *core* | The heart of the linker: `spojiSekcije` (*merge sections*, tracking each file's base offset within a merged section), `izgradiGlobalnuTabelu` (*build the global symbol table*, detecting multiple definitions), `rasporedi` (*place* sections, honouring `-place` and detecting overlaps), `razresiRelokacije` (*resolve relocations*), and `generisiRelocatable` (emit a merged, still-relocatable object file). |
 | `inc/hex_izlaz.hpp`, `src/hex_izlaz.cpp` | *hex output* | Emits the memory image as `address: bb bb bb ...` lines. Each section is written as its own block, so widely separated sections do not produce gigabytes of padding. |
 
@@ -123,9 +123,9 @@ meaning of each filename and describe what the module does.
 | `inc/procesor.hpp` | *processor* | Processor state: general-purpose and control registers, with `r0` reads forced to zero and writes to it ignored. |
 | `inc/memorija.hpp` | *memory* | Sparse memory model (`address → byte` map) with little-endian 32-bit word access. Uninitialised memory reads as zero, like real RAM after reset. |
 | `inc/ucitavanje.hpp`, `src/ucitavanje.cpp` | *loading* | Parses the linker's hex output into memory. |
-| `inc/emulacija.hpp`, `src/emulacija.cpp` | *emulation* | The fetch–decode–execute loop and the implementation of every instruction. Also `udjiUPrekid` (*enter interrupt*) and the interrupt checks performed at instruction boundaries. |
+| `inc/emulacija.hpp`, `src/emulacija.cpp` | *emulation* | The fetch-decode-execute loop and the implementation of every instruction. Also `udjiUPrekid` (*enter interrupt*) and the interrupt checks performed at instruction boundaries. |
 | `inc/terminal.hpp`, `src/terminal.cpp` | *terminal* | The terminal peripheral. Output: writes to `term_out` print a character. Input: the terminal is switched to raw mode via `termios` (no line buffering, no echo) and polled non-blockingly, so a keypress raises an interrupt without stalling execution. Original terminal settings are always restored, including on error. |
-| `inc/tajmer.hpp`, `src/tajmer.cpp` | *timer* | The timer peripheral. Generates a periodic interrupt whose period is selected by `tim_cfg` (500 ms … 60 s). Uses `steady_clock` — a monotonic clock — because we are measuring an elapsed interval, not wall-clock time. |
+| `inc/tajmer.hpp`, `src/tajmer.cpp` | *timer* | The timer peripheral. Generates a periodic interrupt whose period is selected by `tim_cfg` (500 ms … 60 s). Uses `steady_clock` - a monotonic clock - because we are measuring an elapsed interval, not wall-clock time. |
 
 ---
 
@@ -144,7 +144,7 @@ points at the symbol's **section**, with the symbol's offset as the addend. Loca
 symbols need not survive into the final symbol table, whereas sections always do —
 which is also why sections have their own entries in the symbol table.
 
-**Deferring decisions — the single-pass theme.** Twice the same pattern appears:
+**Deferring decisions - the single-pass theme.** Twice the same pattern appears:
 when information is not yet available, record the question and answer it at the end.
 A relocation stores only the symbol *name*, and whether it is local or global is
 decided in `finalizujRelokacije` once every symbol is known. Likewise `.equ` stores
@@ -161,7 +161,7 @@ is accepted while `end + start` is rejected.
 **Interrupts.** Instructions execute atomically; interrupt requests are only serviced
 at instruction boundaries. On entry the processor pushes `status` then `pc`, so `pc`
 sits on top of the stack. `iret` must therefore read `status` from `sp+4` *before*
-restoring `pc` — restoring `pc` first would transfer control and the second
+restoring `pc` - restoring `pc` first would transfer control and the second
 instruction would never run.
 
 ---
