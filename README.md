@@ -97,7 +97,7 @@ meaning of each filename and describe what the module does.
 | File | Name means | Purpose |
 |------|-----------|---------|
 | `src/asembler.cpp` | *assembler* | `main`: command-line handling (`-o`), reading the source file, invoking assembly, writing the object file. |
-| `inc/asembler.hpp` | *assembler* | The `Asembler` class declaration — the state of one assembly run: symbol table, sections, current section, deferred `.equ` definitions. |
+| `inc/asembler.hpp` | *assembler* | The `Asembler` class declaration - the state of one assembly run: symbol table, sections, current section, deferred `.equ` definitions. |
 | `inc/lekser.hpp`, `src/lekser.cpp` | *lexer* | Splits one source line into tokens (identifiers, numbers, registers, punctuation, strings). A directive such as `.word` is lexed as a single identifier beginning with a dot. The `-` character is a numeric sign or a subtraction operator depending on the preceding token. |
 | `src/parser.cpp` | *parser* | The main loop: reads lines, recognises labels, directives and instructions, and fills the symbol table and sections. Implements `.global`, `.extern`, `.section`, `.word`, `.skip`, `.ascii`, `.equ`, `.end`. Also contains `izracunajEquDefinicije` (*evaluate .equ definitions*) - see "Design notes" below. |
 | `inc/operand.hpp`, `src/operandi.cpp` | *operand(s)* | Parses all eight addressing modes and generates code for `ld`, `st` and the jump/branch family. Modes needing a full 32-bit value go through the literal pool. |
@@ -141,7 +141,7 @@ section ends.
 **Relocations: symbol vs. section.** A relocation targeting a *global or external*
 symbol points at the symbol itself. A relocation targeting a *local* symbol instead
 points at the symbol's **section**, with the symbol's offset as the addend. Local
-symbols need not survive into the final symbol table, whereas sections always do —
+symbols need not survive into the final symbol table, whereas sections always do -
 which is also why sections have their own entries in the symbol table.
 
 **Deferring decisions - the single-pass theme.** Twice the same pattern appears:
